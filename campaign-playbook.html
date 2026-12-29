@@ -1,0 +1,557 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Campaign Playbook — Nassuh Abdu Nassir</title>
+<meta name="description" content="Campaign Playbook by Nassuh Abdu Nassir — the real-time planning board for running a launch with the whole team on one page.">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{font-family:Manrope,system-ui,sans-serif;margin:0;background:#d8d5cc;color:#17201e}
+.scroll{overflow:auto;padding:22px}
+.board{width:1680px;margin:0 auto;background:#fffef8;background-image:radial-gradient(#e7e2d2 1.2px,transparent 1.2px);background-size:26px 26px;border:14px solid #b9b9b2;border-radius:22px;box-shadow:0 24px 70px rgba(0,0,0,.28);padding:30px 34px 40px;position:relative}
+.top{display:flex;justify-content:space-between;gap:24px;align-items:flex-start}
+h1{font-size:46px;margin:4px 0;line-height:1.02}.eyebrow{letter-spacing:.16em;text-transform:uppercase;font-size:12px;font-weight:800;color:#0f766e}
+.hand{font-family:Caveat,cursive;font-size:26px;color:#92400e}
+.grid{display:grid;grid-template-columns:170px repeat(6,1fr);margin-top:18px;border-top:3px solid #17201e}
+.head{padding:16px 12px;border-left:1px solid #e8e4d6}.head b{font-size:19px;text-transform:uppercase;letter-spacing:.05em;display:block}
+.head span{font-size:12px;color:#6b7280;font-weight:700}.head .hand{font-size:21px}
+.lane{padding:16px 12px;border-bottom:1px solid #e8e4d6}
+.lane b{display:block;font-size:14px;text-transform:uppercase;letter-spacing:.05em}.lane span{font-size:12px;color:#6b7280;line-height:1.4;display:block;margin-top:4px}
+.cell{border-left:1px solid #eee9da;border-bottom:1px solid #e8e4d6;padding:12px;min-height:168px;position:relative}
+.sticky{border-radius:4px 4px 16px 4px;padding:11px 12px;margin:0 0 10px;font-size:13px;line-height:1.45;box-shadow:0 5px 12px rgba(0,0,0,.13);position:relative;transform:rotate(-.6deg)}
+.sticky:nth-child(even){transform:rotate(.7deg)}
+.sticky b{display:block;font-size:13.5px;margin-bottom:3px}
+.y{background:#fef08a}.p{background:#fbcfe8}.g{background:#bbf7d0}.b{background:#bfdbfe}.o{background:#fed7aa}.w{background:#fff;border:1px solid #e5e0cf}
+.sticky:before{content:"";position:absolute;top:-7px;left:50%;width:14px;height:14px;border-radius:50%;background:#dc2626;box-shadow:0 2px 4px rgba(0,0,0,.3);transform:translateX(-50%)}
+.who{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;opacity:.65}
+.win{outline:3px solid #16a34a}.lose{opacity:.72}.lose b{text-decoration:line-through}
+.kpi{font-weight:800;color:#14532d}.bad{font-weight:800;color:#b42318}
+.check{font-size:13px;line-height:1.7}
+.gates{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:20px 0 0 170px}
+.gate{background:#fff;border:2px dashed #0f766e;border-radius:16px;padding:14px;font-size:13px;line-height:1.5}
+.gate b{display:block;color:#0f766e;text-transform:uppercase;font-size:12px;letter-spacing:.07em}
+.routes{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}
+.route{border-radius:18px;padding:20px;color:#fff;line-height:1.55;font-size:14px}.route b{font-size:18px;display:block;margin-bottom:7px}
+
+.slots{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:22px}
+.slot{border:3px dashed #cbbd97;border-radius:18px;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#92400e;font-weight:800;background:#fffaf0;text-align:center;padding:16px}
+.slot span{font-size:12px;color:#8a7a55;font-weight:600}
+.foot{font-size:12.5px;color:#777;line-height:1.6;margin-top:22px}
+.arrow{color:#dc2626;font-weight:800}
+
+/* --- Movable planner (drag only) --- */
+.sticky,.wk,.dept,.branch,.mapcard,.stickytag{cursor:grab}
+.sticky.dragging,.wk.dragging,.dept.dragging,.branch.dragging,.mapcard.dragging,.stickytag.dragging{opacity:.45;outline:3px dashed #d97706}
+.dept.dropover,.branch.dropover,.mapcard.dropover,.stickytag.dropover{outline:3px dashed #d97706;outline-offset:2px}
+.rulesstrip{margin-top:26px;padding-top:12px;border-top:1px dashed #d8d0ba;font-size:12px;color:#6b5f45;line-height:1.7;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}
+.rulesstrip b{color:#92400e}
+.rulesstrip a{color:#92400e;font-weight:800;cursor:pointer;text-decoration:underline}
+.cell.dropover{background:#fef9c3;outline:3px dashed #d97706;outline-offset:-3px}
+.wk.dropover{outline:3px dashed #d97706}
+.cardtools{display:flex;gap:6px;align-items:center;margin-top:9px;flex-wrap:wrap}
+.deadline{font-size:11px;font-weight:800;color:#92400e;background:rgba(255,255,255,.75);border-radius:99px;padding:2px 8px}
+.isdone{opacity:.65}
+.isdone .donestamp{display:inline}
+.donestamp{display:none;color:#15803d;font-weight:900}
+.gate{cursor:pointer}
+.gate.gatedone{background:#dcfce7;border-color:#16a34a}
+</style>
+<style>
+/* Light transparent boxes + pale Plan A/B/C */
+.route{color:#263238;border:1.5px solid}
+.ra{background:rgba(187,247,208,.72);border-color:rgba(22,163,74,.45)}
+.rb{background:rgba(254,240,138,.72);border-color:rgba(217,119,6,.45)}
+.rc{background:rgba(191,219,254,.72);border-color:rgba(37,99,235,.45)}
+.cell{background:rgba(255,255,255,.38)}
+.y{background:rgba(254,240,138,.78)}.p{background:rgba(251,207,232,.78)}.g{background:rgba(187,247,208,.78)}
+.b{background:rgba(191,219,254,.78)}.o{background:rgba(254,215,170,.78)}.w{background:rgba(255,255,255,.78)}
+.gate{background:rgba(255,255,255,.78)}.gate.gatedone{background:rgba(220,252,231,.82)}
+.wk{background:rgba(255,255,255,.78)}
+.dept{background:rgba(255,253,247,.8)}
+.idea{background:rgba(247,231,161,.78)}.impl{background:rgba(230,234,217,.78)}
+.result{background:rgba(46,42,36,.16);color:#2e2a24}
+.branch{background:rgba(255,255,255,.55);border-radius:0 12px 12px 0;padding-right:10px}
+.mapcard{background:rgba(255,253,247,.8)!important}
+.center{background:rgba(23,32,30,.14);color:#263238}
+.slot{background:rgba(255,250,240,.72)}
+.tag-lime{background:rgba(198,226,101,.8)}.tag-teal{background:rgba(79,179,191,.8)}
+.tag-pink{background:rgba(244,143,177,.8)}.tag-yellow{background:rgba(255,213,79,.8)}
+.tag-orange{background:rgba(255,183,77,.8)}.tag-green{background:rgba(165,214,167,.8)}
+.proofslot{cursor:grab}
+.proofslot.dragging{opacity:.45;outline:3px dashed #d97706}
+.proofslot.dropover{outline:3px dashed #d97706;outline-offset:2px}
+</style>
+</head><body><div class="scroll"><div style="max-width:1680px;margin:0 auto 14px"><a href="index.html#campaigns" style="display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:7px 15px;border-radius:999px;border:1px solid #c9c2ae;background:rgba(255,253,247,.85);color:#2e2a24;font-weight:700;font-size:13px;text-decoration:none">← Back to portfolio</a></div><div class="board">
+
+<div class="top">
+<div><div class="eyebrow">Big Map Planner · Team Whiteboard · Sample 01</div>
+<h1>Denim Launch — 6-Month War Room Board</h1>
+<div class="hand">one destination, three routes, every team moves its own pieces </div>
+<div style="margin-top:14px;font-size:15px;color:#2e2a24;line-height:1.7"><b>◉ Target 15,000 → 12,000 units</b> · month one · ~82% achieved · gap owned, not hidden &nbsp;|&nbsp; <b>~AED 140</b> average order value &nbsp;|&nbsp; <b>~AED 1.68M</b> month-one revenue &nbsp;|&nbsp; <b>8+ ROAS</b> paid media, launch &nbsp;|&nbsp; <b>32%</b> of total revenue from CRM automation</div></div>
+</div>
+
+
+<div class="grid">
+<div></div>
+<div class="head"><b>Month 1</b><span>LAUNCH · ATTRACT</span><div class="hand">prove demand</div></div>
+<div class="head"><b>Month 2</b><span>SCALE · ENGAGE</span><div class="hand">feed the winners</div></div>
+<div class="head"><b>Month 3</b><span>CONVERT</span><div class="hand">fix the leaks</div></div>
+<div class="head"><b>Month 4</b><span>EXPAND</span><div class="hand">new colours</div></div>
+<div class="head"><b>Month 5</b><span>RETAIN</span><div class="hand">second purchase</div></div>
+<div class="head"><b>Month 6</b><span>ADVOCATE </span><div class="hand">category established</div></div>
+
+<div class="lane"><b> Performance</b><span>Meta · Google · budgets · kill/scale calls</span></div>
+<div class="cell"><div class="sticky y win"><span class="who">Nassuh</span><b>Creative matrix live</b>4 angles × 3 formats, warm audience first</div><div class="sticky y lose"><b>Discount-first ad</b>cheap clicks, weak buyers — <span class="bad">killed day 6</span></div></div>
+<div class="cell"><div class="sticky y win"><b>Scale winners in steps</b>budget only where ROAS held at higher spend</div><div class="sticky w"><b>Lookalikes</b>from purchasers, not viewers</div></div>
+<div class="cell"><div class="sticky y"><b>Retargeting split</b>viewers / cart / buyers separated</div><div class="sticky w"><b>Search capture</b>“anti-stain jeans” intent</div></div>
+<div class="cell"><div class="sticky y"><b>New colour launch ads</b>buyers first, then cold</div><div class="sticky w"><b>Plan C opens</b>marketplace side road</div></div>
+<div class="cell"><div class="sticky y"><b>Repeat-buyer lookalikes</b>best seed we own</div></div>
+<div class="cell"><div class="sticky y win"><b>Always-on structure</b>seasonal budget plan handed over</div></div>
+
+<div class="lane"><b> Creative</b><span>video · UGC · design · copy</span></div>
+<div class="cell"><div class="sticky p win"><span class="who">Creative</span><b>Fit/stretch on-body video</b>answered “will it fit me?”</div><div class="sticky p win"><b>Anti-stain demo</b>visual, different, shareable</div></div>
+<div class="cell"><div class="sticky p"><b>UGC try-ons</b>real sizes, real bodies</div><div class="sticky p lose"><b>Flat-lay only</b>no fit proof — low add-to-cart</div></div>
+<div class="cell"><div class="sticky p"><b>Review-led creatives</b>fit proof from buyers</div></div>
+<div class="cell"><div class="sticky p"><b>Colour-drop shoot</b>same winning format, new colours</div></div>
+<div class="cell"><div class="sticky p"><b>Customer photo wall</b>advocacy content</div></div>
+<div class="cell"><div class="sticky p"><b>Creative library</b>win/lose tagged for next launch</div></div>
+
+<div class="lane"><b> E-com / CRO</b><span>Shopify · pages · checkout</span></div>
+<div class="cell"><div class="sticky b win"><span class="who">E-com</span><b>Denim collection page</b>headline matched winning ad</div></div>
+<div class="cell"><div class="sticky b win"><b>Size guide above fold</b><span class="arrow">Plan B detour →</span> conversion recovered</div></div>
+<div class="cell"><div class="sticky b"><b>Returns &amp; delivery clarity</b>hesitation removed at checkout</div><div class="sticky w"><b>Stock-aware merchandising</b></div></div>
+<div class="cell"><div class="sticky b"><b>Colour landing pages</b></div></div>
+<div class="cell"><div class="sticky b"><b>Repeat-buyer collection</b></div></div>
+<div class="cell"><div class="sticky b"><b>Category page = permanent</b></div></div>
+
+<div class="lane"><b>90 CRM</b><span>email · WhatsApp · lifecycle</span></div>
+<div class="cell"><div class="sticky o"><span class="who">CRM</span><b>Launch announcement</b>existing customers first</div></div>
+<div class="cell"><div class="sticky o"><b>Browse / cart recovery</b>size-aware reminders</div></div>
+<div class="cell"><div class="sticky o win"><b>Post-purchase journey</b>care, styling, next category</div></div>
+<div class="cell"><div class="sticky o"><b>Colour-drop early access</b>buyers before public</div></div>
+<div class="cell"><div class="sticky o win"><b>Second-purchase engine</b>CRM = <span class="kpi">32% of total revenue</span></div></div>
+<div class="cell"><div class="sticky o"><b>LTV cohorts</b>core repeat 38.89% (41,330 / 106,275)</div></div>
+
+<div class="lane"><b>▭ Inventory</b><span>stock · sizes · returns</span></div>
+<div class="cell"><div class="sticky g"><span class="who">Inventory</span><b>Size-depth check day 1</b>2 sizes shallow → excluded from ads</div></div>
+<div class="cell"><div class="sticky g"><b>Restock shallow sizes</b>before scaling further</div></div>
+<div class="cell"><div class="sticky g"><b>Returns by size watched</b>fit issues show here first</div></div>
+<div class="cell"><div class="sticky g"><b>Colour depth planned</b>with ad budget, not after</div></div>
+<div class="cell"><div class="sticky g"><b>Never advertise low stock</b>stock can veto a winning ad</div></div>
+<div class="cell"><div class="sticky g"><b>Season stock plan</b></div></div>
+
+<div class="lane"><b> Data</b><span>GA4 · dashboards · truth</span></div>
+<div class="cell"><div class="sticky w"><span class="who">Data</span><b>Tracking verified</b>before first rupee/dinar spent</div><div class="check"> baseline &nbsp; target &nbsp; kill rules</div></div>
+<div class="cell"><div class="sticky w"><b>Daily board</b>spend × units × stock, every morning</div></div>
+<div class="cell"><div class="sticky w"><b>82% gap review</b>gap = sizing + shallow sizes, not demand</div></div>
+<div class="cell"><div class="sticky w"><b>Margin by channel</b>not ROAS alone</div></div>
+<div class="cell"><div class="sticky w"><b>Cohort repeat tracking</b></div></div>
+<div class="cell"><div class="sticky w win"><b>Playbook documented</b>next launch starts here</div></div>
+</div>
+
+<div class="gates">
+<div class="gate"><b>Gate 1 · Day 7</b>Any creative with real add-to-cart? No → Plan B.</div>
+<div class="gate"><b>Gate 2 · Day 30</b>12,000 / 15,000 = 82%. Name the gap honestly.</div>
+<div class="gate"><b>Gate 3 · Month 3</b>Repeat rate moving? CRM journey fix if not.</div>
+<div class="gate"><b>Gate 4 · Month 4</b>ROAS falling at scale? Open Plan C side road.</div>
+<div class="gate"><b>Gate 5 · Month 5</b>Second purchase rate vs core line benchmark.</div>
+<div class="gate"><b>Gate 6 · Month 6 </b>Category stands alone. Board becomes playbook.</div>
+</div>
+
+<div class="routes">
+<div class="route ra"><b> Plan A — Main road</b>Warm audience → benefit creative → collection page → step-wise scaling. Carried most of the 12,000 units. Owner: Performance + Creative.</div>
+<div class="route rb"><b> Plan B — Detour</b>Trigger: clicks high, add-to-cart weak. Size-guide + UGC try-ons + returns clarity. Recovered conversion weeks 3–4. Owner: E-com + Creative.</div>
+<div class="route rc"><b> Plan C — Side road</b>Trigger: ROAS falls as budget rises. Marketplace + search capture, opened gradually months 4–6. Owner: Performance + Inventory.</div>
+</div>
+
+<div class="slots">
+<style>.proofslot{background:rgba(255,253,247,.72);border:1px solid rgba(226,214,189,.9);border-radius:14px;padding:12px;font-size:13px;font-weight:700;color:#2e2a24;box-shadow:0 6px 16px rgba(80,60,30,.08)}.proofslot span{font-weight:500;font-size:12px;color:#6b5f45;line-height:1.55}.proofslot a{color:#a15c3b;font-weight:700;text-decoration:none}</style>
+<div class="slot proofslot">Winning creative 1<iframe src="https://www.instagram.com/reel/C9XcjlSvr6b/embed" width="100%" height="300" frameborder="0" scrolling="no" allowtransparency="true" allowfullscreen loading="lazy" style="border-radius:10px;margin-top:8px;background:rgba(255,255,255,.85);border:1px solid rgba(226,214,189,.8)"></iframe><span><b>Views: 3.62M</b> (3,622,405)<br>30 Days No Wash Travel Edition Jeans — Day 15<br><a href="https://www.instagram.com/reel/C9XcjlSvr6b/" target="_blank" rel="noopener">Open on Instagram</a></span></div>
+<div class="slot proofslot">Winning creative 2<iframe src="https://www.instagram.com/reel/C7q8GeaIOGo/embed" width="100%" height="300" frameborder="0" scrolling="no" allowtransparency="true" allowfullscreen loading="lazy" style="border-radius:10px;margin-top:8px;background:rgba(255,255,255,.85);border:1px solid rgba(226,214,189,.8)"></iframe><span><b>Views: 6.34M</b> (6,343,776)<br>30 Days, No Wash — style and comfort denim<br><a href="https://www.instagram.com/reel/C7q8GeaIOGo/" target="_blank" rel="noopener">Open on Instagram</a></span></div>
+<div class="slot proofslot">UGC video 1<iframe src="https://www.instagram.com/reel/DLHySgNSXtx/embed" width="100%" height="300" frameborder="0" scrolling="no" allowtransparency="true" allowfullscreen loading="lazy" style="border-radius:10px;margin-top:8px;background:rgba(255,255,255,.85);border:1px solid rgba(226,214,189,.8)"></iframe><span><b>Views: 1.97M</b> (1,969,668)<br>Creator story — intelligent apparel, stain/odour tech<br><a href="https://www.instagram.com/reel/DLHySgNSXtx/" target="_blank" rel="noopener">Open on Instagram</a></span></div>
+<div class="slot proofslot">UGC video 2<iframe src="https://www.instagram.com/reel/DVD9yjHE-mI/embed" width="100%" height="300" frameborder="0" scrolling="no" allowtransparency="true" allowfullscreen loading="lazy" style="border-radius:10px;margin-top:8px;background:rgba(255,255,255,.85);border:1px solid rgba(226,214,189,.8)"></iframe><span><b>Views: 2.80M</b> (2,803,942)<br>Creator journey story — intelligent apparel feature<br><a href="https://www.instagram.com/reel/DVD9yjHE-mI/" target="_blank" rel="noopener">Open on Instagram</a></span></div>
+</div>
+
+
+<style>
+.week{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
+.wk{background:#fff;border:1px solid #e5e0cf;border-radius:16px;padding:15px;font-size:13px;line-height:1.55}
+.wk b{display:block;font-size:14px;margin-bottom:5px}.wk .hand{font-size:20px}
+h2.boardh{font-size:30px;margin:38px 0 4px}
+.mind{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px}
+.mapcard{background:#fff;border:1px solid #e5e0cf;border-radius:20px;padding:20px}
+.center{background:rgba(23,32,30,.14);color:#263238;border-radius:99px;text-align:center;padding:12px;font-weight:800;margin-bottom:14px}
+.branch{border-left:4px solid #0f766e;padding:8px 0 8px 14px;margin:10px 0;font-size:13.5px;line-height:1.5}
+.branch b{display:block}.branch.pink{border-color:#db2777}.branch.amber{border-color:#d97706}.branch.blue{border-color:#2563eb}.branch.green{border-color:#16a34a}.branch.red{border-color:#dc2626}
+</style>
+
+<h2 class="boardh"> Week-to-Week Planner — 24 Weeks</h2>
+<div class="hand">every week: one main move, one test, one number to watch</div>
+
+<div class="week">
+<div class="wk"><b>Week 1 · Set the board</b>Stock/size audit, tracking verify, collection page live, creative briefs out.<br><span class="hand">watch: size depth</span></div>
+<div class="wk"><b>Week 2 · First tests</b>4 angles × 3 formats live, warm audience only, small budgets.<br><span class="hand">watch: click → add-to-cart</span></div>
+<div class="wk"><b>Week 3 · Kill &amp; keep</b>Kill discount-first + flat-lay. Winners get budget. UGC shoot day.<br><span class="hand">watch: CPA by creative</span></div>
+<div class="wk"><b>Week 4 · Plan B detour</b>Size guide above fold, try-on videos on page, returns clarity.<br><span class="hand">watch: mobile conversion</span></div>
+<div class="wk"><b>Week 5 · Scale step 1</b>+budget on proven ad sets only, lookalikes from buyers.<br><span class="hand">watch: ROAS at higher spend</span></div>
+<div class="wk"><b>Week 6 · Restock</b>Shallow sizes back, excluded sizes re-enter ads.<br><span class="hand">watch: stock cover days</span></div>
+<div class="wk"><b>Week 7 · Search capture</b>“Anti-stain jeans”, brand+denim terms, FAQ content.<br><span class="hand">watch: search conversion</span></div>
+<div class="wk"><b>Week 8 · Month-2 review</b>Gap review vs 82%: what closed, what remains.<br><span class="hand">watch: units vs plan</span></div>
+<div class="wk"><b>Week 9 · Retargeting split</b>Viewers / cart / buyers, different message each.<br><span class="hand">watch: cart recovery rate</span></div>
+<div class="wk"><b>Week 10 · Review engine</b>Review requests post-delivery, fit ratings by size.<br><span class="hand">watch: reviews per 100 orders</span></div>
+<div class="wk"><b>Week 11 · CRM journey v2</b>Care, styling, second-pair offer timing test.<br><span class="hand">watch: repeat clicks</span></div>
+<div class="wk"><b>Week 12 · Convert gate</b>Checkout leaks fixed, payment options checked.<br><span class="hand">watch: checkout completion</span></div>
+<div class="wk"><b>Week 13 · Colour drop prep</b>Shoot, page, early-access list from buyers.<br><span class="hand">watch: waitlist signups</span></div>
+<div class="wk"><b>Week 14 · Colour launch</b>Buyers first 48h, then cold with winning format.<br><span class="hand">watch: colour mix</span></div>
+<div class="wk"><b>Week 15 · Plan C opens</b>Marketplace listing, margin checked per channel.<br><span class="hand">watch: margin, not ROAS</span></div>
+<div class="wk"><b>Week 16 · Expand review</b>Which route carries growth now: A, B or C?<br><span class="hand">watch: channel share</span></div>
+<div class="wk"><b>Week 17 · Second purchase push</b>Size-aware WhatsApp/email, bundle logic.<br><span class="hand">watch: 2nd order rate</span></div>
+<div class="wk"><b>Week 18 · Advocacy</b>Customer photos, referral ask, UGC contest idea test.<br><span class="hand">watch: UGC volume</span></div>
+<div class="wk"><b>Week 19 · Creative refresh</b>New hooks from top comments/questions.<br><span class="hand">watch: fatigue signals</span></div>
+<div class="wk"><b>Week 20 · Retain gate</b>Repeat rate vs core-line 38.89% benchmark.<br><span class="hand">watch: cohort repeat</span></div>
+<div class="wk"><b>Week 21 · Seasonal plan</b>Next season colours/sizes, budget by month.<br><span class="hand">watch: forecast vs stock</span></div>
+<div class="wk"><b>Week 22 · Always-on build</b>Evergreen campaigns, weekly refresh rhythm.<br><span class="hand">watch: stable CPA</span></div>
+<div class="wk"><b>Week 23 · Playbook write-up</b>Win/lose library, rules, numbers with context.<br><span class="hand">watch: team sign-off</span></div>
+<div class="wk"><b>Week 24 · Destination </b>Category established. Board becomes the next launch's starting map.<br><span class="hand">watch: category share</span></div>
+</div>
+
+<h2 class="boardh"> Mind Maps — How We Think Before We Spend</h2>
+<div class="mind">
+<div class="mapcard"><div class="center">CONTENT IDEAS</div>
+<div class="branch pink"><b>Fit proof</b>try-on by size, “I wear 32” series, sitting/stretch test</div>
+<div class="branch amber"><b>Benefit demos</b>anti-stain pour test, waterproof spray, all-day comfort diary</div>
+<div class="branch blue"><b>Education</b>size guide, wash care, denim myths, cost-per-wear</div>
+<div class="branch green"><b>Social proof</b>reviews, customer photos, repeat-buyer stories</div>
+<div class="branch red"><b>Killed ideas</b>discount-first, flat-lay only, generic lifestyle stock</div></div>
+
+<div class="mapcard"><div class="center">AUDIENCE MAP</div>
+<div class="branch green"><b>Warm first</b>existing customers, site visitors, cart abandoners</div>
+<div class="branch blue"><b>Lookalikes</b>seed = purchasers → repeat buyers (best seed)</div>
+<div class="branch amber"><b>Cold interests</b>denim, workwear, comfort clothing, competitor brands</div>
+<div class="branch pink"><b>Intent capture</b>search terms, marketplace shoppers</div>
+<div class="branch red"><b>Exclude</b>recent buyers from prospecting, shallow sizes, low-margin geos</div></div>
+
+<div class="mapcard"><div class="center">CREATIVE TESTING</div>
+<div class="branch pink"><b>Hook (0–3 sec)</b>problem, demo, result-first, question</div>
+<div class="branch amber"><b>Proof</b>on-body, UGC, reviews, numbers with context</div>
+<div class="branch blue"><b>Offer frame</b>benefit first, bundle, cost-per-wear — never discount-first</div>
+<div class="branch green"><b>Kill rule</b>weak add-to-cart in first spend window → pause, budget moves</div>
+<div class="branch red"><b>Scale rule</b>ROAS holds at higher spend for 3 days → next step up</div></div>
+</div>
+
+<div class="mind">
+<div class="mapcard"><div class="center">BUDGET MAP</div>
+<div class="branch green"><b>70% proven</b>winners only, step-wise increases</div>
+<div class="branch amber"><b>20% testing</b>new angles, formats, audiences</div>
+<div class="branch blue"><b>10% experiments</b>new channels, Plan C side road</div>
+<div class="branch red"><b>Guardrail</b>stock or margin can veto any ad, any day</div></div>
+
+<div class="mapcard"><div class="center">CRM JOURNEY MAP</div>
+<div class="branch green"><b>Day 0–2</b>order care, size exchange clarity</div>
+<div class="branch blue"><b>Day 7–14</b>styling ideas, review request</div>
+<div class="branch amber"><b>Day 30–45</b>second pair / new colour early access</div>
+<div class="branch pink"><b>Day 60+</b>next category, loyalty, referral ask</div></div>
+
+<div class="mapcard"><div class="center">RISK MAP</div>
+<div class="branch red"><b>Sizing returns</b>watch returns by size weekly</div>
+<div class="branch amber"><b>Stock-outs</b>never advertise shallow sizes</div>
+<div class="branch blue"><b>Creative fatigue</b>refresh hooks weekly from comments</div>
+<div class="branch green"><b>Discount trap</b>benefit framing protects margin</div></div>
+</div>
+
+
+<style>
+.deptwrap{margin-top:36px}
+.deptgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:16px}
+.dept{background:#fffdf7;border:1px solid #e2d6bd;border-radius:22px;padding:20px;box-shadow:0 12px 28px rgba(80,60,30,.13);position:relative}
+.dept:nth-child(odd){transform:rotate(-.7deg)}.dept:nth-child(even){transform:rotate(.7deg);margin-top:14px}
+.dept h3{font-family:Fraunces,serif;font-size:22px;margin:0 0 12px}
+.flow{display:flex;flex-direction:column;gap:8px;font-size:13.5px;line-height:1.5}
+.step{border-radius:14px;padding:11px 13px}
+.idea{background:#f7e7a1}.impl{background:#e6ead9}.result{background:rgba(46,42,36,.16);color:#2e2a24}
+.arr{text-align:center;font-size:20px;color:#a15c3b;font-weight:800;line-height:1}
+.step b{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.65;margin-bottom:3px}
+</style>
+<div class="deptwrap">
+<h2 class="boardh"> All Departments — Idea → Implementation → Result</h2>
+<div class="hand">no department only gives ideas — every idea lands as work, with an owner and a result</div>
+<div class="deptgrid">
+
+<div class="dept"><h3> Performance — Nassuh</h3><div class="flow">
+<div class="step idea"><b>Idea</b>Warm audience first, benefit creative, step-wise scaling</div><div class="arr">↓</div>
+<div class="step impl"><b>Implementation</b>Creative matrix W2, kill discount-first W3, scale winners W5, retargeting split W9</div><div class="arr">↓</div>
+<div class="step result"><b>Result</b>12,000 units month one, 8+ ROAS, ~82% of 15,000 target</div></div></div>
+
+<div class="dept"><h3> Creative</h3><div class="flow">
+<div class="step idea"><b>Idea</b>Answer “will it fit me?” before selling the jean</div><div class="arr">↓</div>
+<div class="step impl"><b>Implementation</b>Fit/stretch on-body video, anti-stain demo, UGC try-ons W3, review creatives W10</div><div class="arr">↓</div>
+<div class="step result"><b>Result</b>Two winning angles carried scale; flat-lay killed with data</div></div></div>
+
+<div class="dept"><h3> E-com / CRO</h3><div class="flow">
+<div class="step idea"><b>Idea</b>Page must say the same thing as the winning ad</div><div class="arr">↓</div>
+<div class="step impl"><b>Implementation</b>Denim collection page W1, size guide above fold W4, returns clarity W12</div><div class="arr">↓</div>
+<div class="step result"><b>Result</b>Plan B detour recovered mobile conversion weeks 3–4</div></div></div>
+
+<div class="dept"><h3>90 CRM</h3><div class="flow">
+<div class="step idea"><b>Idea</b>Launch buyers are the cheapest second sale</div><div class="arr">↓</div>
+<div class="step impl"><b>Implementation</b>Launch announcement, cart recovery, post-purchase journey W11, early access W14</div><div class="arr">↓</div>
+<div class="step result"><b>Result</b>CRM automation = 32% of total revenue</div></div></div>
+
+<div class="dept"><h3>▭ Inventory</h3><div class="flow">
+<div class="step idea"><b>Idea</b>Never advertise what we cannot ship in size</div><div class="arr">↓</div>
+<div class="step impl"><b>Implementation</b>Size-depth audit W1, shallow sizes excluded, restock W6, returns-by-size watch</div><div class="arr">↓</div>
+<div class="step result"><b>Result</b>Stock protected scale; gap traced to sizing, not demand</div></div></div>
+
+<div class="dept"><h3> Data</h3><div class="flow">
+<div class="step idea"><b>Idea</b>Every number carries baseline, period, denominator</div><div class="arr">↓</div>
+<div class="step impl"><b>Implementation</b>Tracking verified W1, daily spend × units × stock board, 82% gap review W8</div><div class="arr">↓</div>
+<div class="step result"><b>Result</b>Kill/scale decisions in days, not opinions</div></div></div>
+
+</div></div>
+
+<style>
+.mapboard{margin-top:36px;position:relative;background:transparent;border:none;border-radius:0;padding:10px 0 6px;box-shadow:none;overflow:visible}
+.maptitle{font-family:Fraunces,serif;font-size:32px;color:#2e2a24;margin:0}
+.mapsub{font-size:13.5px;color:#6b5f45;margin:6px 0 26px}
+.tagrow{display:flex;flex-wrap:wrap;gap:16px 10px;align-items:center;margin-bottom:22px}
+.stickytag{position:relative;font-family:"Segoe Print","Comic Sans MS",cursive;font-weight:700;font-size:15px;color:#263238;padding:12px 30px 12px 16px;clip-path:polygon(0 0,calc(100% - 22px) 0,100% 50%,calc(100% - 22px) 100%,0 100%);box-shadow:0 6px 14px rgba(0,0,0,.15)}
+.stickytag small{display:block;font-family:Inter,system-ui,sans-serif;font-weight:600;font-size:11.5px;margin-top:3px;color:#37474f}
+.tag-lime{background:#c6e265;transform:rotate(-2deg)}.tag-teal{background:#4fb3bf;transform:rotate(1.5deg)}
+.tag-pink{background:#f48fb1;transform:rotate(-1deg)}.tag-yellow{background:#ffd54f;transform:rotate(2deg)}
+.tag-orange{background:#ffb74d;transform:rotate(-1.5deg)}.tag-green{background:#a5d6a7;transform:rotate(1deg)}
+.mapcards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.mapcard{background:rgba(255,253,247,.96);border:1px solid #e2d6bd;border-radius:18px;padding:18px;box-shadow:0 10px 24px rgba(80,60,30,.13)}
+.mapcard:nth-child(odd){transform:rotate(-.6deg)}.mapcard:nth-child(even){transform:rotate(.6deg)}
+.mapcard h3{margin:0 0 10px;font-size:17px;color:#2e2a24}
+.mapcard ul{margin:0;padding-left:17px;font-size:12.5px;line-height:1.65;color:#4a4232}
+.maploop{margin-top:22px;text-align:center}
+.maploop .stickytag{display:inline-block;font-size:16px;padding:14px 42px 14px 22px}
+.mapproof{text-align:center;margin-top:16px;font-size:13.5px;color:#2e2a24}
+@media(max-width:900px){.mapcards{grid-template-columns:1fr}}
+</style>
+<div class="mapboard">
+<h2 class="maptitle">Retention &amp; Retargeting — Looped Targeting Planner</h2>
+<div class="mapsub">Card version on a map-planner board — sticky arrow tags show the route, cards hold the detail</div>
+
+<div class="tagrow">
+<span class="stickytag tag-lime">New Customer Acquisition<small>Meta · Google · Bing · Safari · Taboola · Snapchat · Custom data</small></span>
+<span class="stickytag tag-orange">Visitor<small>Web push 1 → 2 → 3</small></span>
+<span class="stickytag tag-teal">ABC Segment<small>intent split</small></span>
+<span class="stickytag tag-yellow">Purchase<small>WhatsApp · Email · SMS · RCS · Call</small></span>
+<span class="stickytag tag-pink">Delivery Care<small>NDR · RTO · Review</small></span>
+<span class="stickytag tag-green">90-Day Loyalty<small>launch ↔ loyalty</small></span>
+</div>
+
+<div class="mapcards">
+<div class="mapcard"><h3> Acquisition Channels</h3><ul>
+<li><b>Meta:</b> awareness, reel boosting, sales display, Advantage+, persona targeting, custom-event retargeting</li>
+<li><b>Google:</b> Demand Gen, YouTube, Display, competitor Search, Shopping, PMax, retargeting</li>
+<li><b>Bing / Safari:</b> Display, competitor Search, Shopping, custom-event retargeting</li>
+<li><b>Taboola / Snapchat:</b> Display — landing page view, brand awareness</li>
+</ul></div>
+
+<div class="mapcard"><h3> Visitor → ABC</h3><ul>
+<li>Web push 1, 2, 3 — at 5 min, 30 min, 4 hrs</li>
+<li>Server-side push</li>
+<li>Meta API events</li>
+<li>Google custom segments</li>
+<li>RCS + third-party asset sharing</li>
+<li>ABC = intent segment, spend follows buying signals</li>
+</ul></div>
+
+<div class="mapcard"><h3> ABC → Purchase</h3><ul>
+<li>Push notifications</li><li>WhatsApp</li><li>Email</li><li>SMS</li><li>RCS</li><li>Call (customer care)</li>
+<li>Channel matched to segment and moment</li>
+</ul></div>
+
+<div class="mapcard"><h3> Order → Delivery</h3><ul>
+<li>Order confirmed → shipped → out for delivery</li>
+<li>Successful or NDR</li>
+<li>If NDR → reschedule → successful</li>
+<li>If RTO → reason/feedback → care call → back in loop</li>
+<li>Review &amp; thanking</li>
+</ul></div>
+
+<div class="mapcard"><h3> 90-Day Loyalty Loop</h3><ul>
+<li>15 days — New launch</li><li>30 days — Loyalty offers</li><li>45 days — New launch</li>
+<li>60 days — Loyalty offers</li><li>75 days — New launch</li><li>90 days — Custom loyalty offers</li>
+</ul></div>
+
+<div class="mapcard"><h3> Why Looped</h3><ul>
+<li>Retention + retargeting = one system</li>
+<li>Custom events split every platform: ABC, loyalty, new visitor</li>
+<li>Delivery status triggers care, not ads</li>
+<li>Pools refill from buyers, not only cold traffic</li>
+</ul></div>
+</div>
+
+<div class="maploop"><span class="stickytag tag-lime">↺ New Order → Order Confirmed → Loop Repeats</span></div>
+<p class="mapproof"><b>Proof:</b> CRM automation = <b>32% of total revenue</b> · Repeat rate <b>38.89%</b> (41,330 of 106,275 purchases)</p>
+</div>
+
+<p class="foot">Big-map sample planner based on a real campaign I led with a cross-functional team. Target/achieved shown honestly (~82% month one), figures rounded with context, brand-sensitive details generalised, team roles shown as functions. Nassuh Abdu Nassir, Performance Marketer.</p>
+<div class="rulesstrip"><span><b>Rules:</b> drag any card/tag to move it — moving a plan shifts its deadline, dependent gates &amp; target pacing.</span><span>Double-click a plan card = done </span><span>Click a gate = cleared</span><span id="boardStatus"></span><a id="resetBoard">↺ reset board</a></div>
+</div></div>
+<script>
+(function(){
+"use strict";
+var KEY="denim-big-map-planner-v1";
+var cells=[].slice.call(document.querySelectorAll(".grid .cell"));
+var weekGrid=document.querySelector(".week");
+var stickies=[].slice.call(document.querySelectorAll(".sticky"));
+var weeks=[].slice.call(document.querySelectorAll(".wk"));
+var gates=[].slice.call(document.querySelectorAll(".gate"));
+var state={xp:0,awarded:{},done:{},gatesDone:{},stickyCell:{},weekOrder:null,order:{}};
+try{var saved=JSON.parse(localStorage.getItem(KEY)||"null");if(saved)state=Object.assign(state,saved);}catch(e){}
+
+function monthOfCell(i){return (i%6)+1;}
+function titleOf(el){var b=el.querySelector("b");return b?b.textContent.trim():"Plan";}
+
+stickies.forEach(function(el,i){
+ el.id="sticky-"+i; el.dataset.origMonth=monthOfCell(cells.indexOf(el.parentElement));
+ el.draggable=true;
+});
+weeks.forEach(function(el,i){el.id="wk-"+i;el.dataset.origWeek=i+1;el.draggable=true;});
+gates.forEach(function(el,i){el.id="gate-"+i;el.title="Click to mark gate cleared";});
+// Draggable everywhere: dept cards, mind-map branches, retention cards + sticky tags (reorder within section)
+var reorderEls=[].slice.call(document.querySelectorAll(".dept,.branch,.mapcards .mapcard,.tagrow .stickytag,.slots .proofslot"));
+reorderEls.forEach(function(el,i){if(!el.id)el.id="mv-"+i;el.draggable=true;el.title="Drag to reorder";});
+var reorderParents=[];
+reorderEls.forEach(function(el){if(reorderParents.indexOf(el.parentElement)<0)reorderParents.push(el.parentElement);});
+reorderParents.forEach(function(par,i){par.dataset.mvGroup="g"+i;});
+// restore saved reorder
+Object.keys(state.order||{}).forEach(function(g){
+ var par=reorderParents.filter(function(x){return x.dataset.mvGroup===g;})[0];if(!par)return;
+ state.order[g].forEach(function(id){var el=document.getElementById(id);if(el&&el.parentElement===par)par.appendChild(el);});
+});
+
+// Restore saved positions
+Object.keys(state.stickyCell||{}).forEach(function(id){
+ var el=document.getElementById(id),ci=state.stickyCell[id];
+ if(el&&cells[ci])cells[ci].appendChild(el);
+});
+if(state.weekOrder&&weekGrid){
+ state.weekOrder.forEach(function(id){var el=document.getElementById(id);if(el)weekGrid.appendChild(el);});
+}
+
+function addTools(el){
+ var tools=document.createElement("div");tools.className="cardtools";
+ tools.innerHTML='<span class="deadline"></span><span class="donestamp"> DONE</span>';
+ el.appendChild(tools);
+ el.title="Drag to move · double-click = done";
+ el.addEventListener("dblclick",function(){toggleDone(el);});
+}
+stickies.forEach(addTools);
+weeks.forEach(addTools);
+
+function save(){
+ state.stickyCell={};
+ stickies.forEach(function(el){state.stickyCell[el.id]=cells.indexOf(el.parentElement);});
+ state.weekOrder=[].slice.call(weekGrid.querySelectorAll(".wk")).map(function(el){return el.id;});
+ state.order={};
+ reorderParents.forEach(function(par){
+ state.order[par.dataset.mvGroup]=[].slice.call(par.children).filter(function(c){return reorderEls.indexOf(c)>=0;}).map(function(c){return c.id;});
+ });
+ try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}
+}
+function award(key,pts,label){
+ if(state.awarded[key])return false;
+ state.awarded[key]=true;state.xp+=pts;
+ log(label+" +"+pts+" XP");return true;
+}
+var lastMsg="";function log(msg){lastMsg=msg;}
+
+function toggleDone(el){
+ state.done[el.id]=!state.done[el.id];
+ if(state.done[el.id])award("done-"+el.id,25," “"+titleOf(el)+"” marked done.");
+ else log("“"+titleOf(el)+"” reopened.");
+ refresh();save();
+}
+gates.forEach(function(el){
+ el.addEventListener("click",function(){
+ state.gatesDone[el.id]=!state.gatesDone[el.id];
+ if(state.gatesDone[el.id])award("gate-"+el.id,50," "+titleOf(el)+" cleared!");
+ else log(titleOf(el)+" reopened.");
+ refresh();save();
+ });
+});
+
+// HTML5 drag & drop
+var dragEl=null;
+document.addEventListener("dragstart",function(ev){
+ var el=ev.target.closest(".sticky,.wk,.dept,.branch,.mapcard,.stickytag");if(!el)return;
+ dragEl=el;el.classList.add("dragging");
+ ev.dataTransfer.effectAllowed="move";
+ try{ev.dataTransfer.setData("text/plain",el.id);}catch(e){}
+});
+document.addEventListener("dragend",function(){
+ if(dragEl)dragEl.classList.remove("dragging");dragEl=null;
+ document.querySelectorAll(".dropover").forEach(function(x){x.classList.remove("dropover");});
+});
+cells.forEach(function(cell){
+ cell.addEventListener("dragover",function(ev){if(dragEl&&dragEl.classList.contains("sticky")){ev.preventDefault();cell.classList.add("dropover");}});
+ cell.addEventListener("dragleave",function(){cell.classList.remove("dropover");});
+ cell.addEventListener("drop",function(ev){
+ ev.preventDefault();cell.classList.remove("dropover");
+ if(!dragEl||!dragEl.classList.contains("sticky"))return;
+ if(dragEl.parentElement!==cell){
+ cell.appendChild(dragEl);
+ award("move-"+dragEl.id+"-"+Date.now(),10,"Moved “"+titleOf(dragEl)+"” to Month "+monthOfCell(cells.indexOf(cell))+" — deadline + gates recalculated.");
+ refresh();save();
+ }
+ });
+});
+weeks.forEach(function(wk){
+ wk.addEventListener("dragover",function(ev){if(dragEl&&dragEl.classList.contains("wk")&&dragEl!==wk){ev.preventDefault();wk.classList.add("dropover");}});
+ wk.addEventListener("dragleave",function(){wk.classList.remove("dropover");});
+ wk.addEventListener("drop",function(ev){
+ ev.preventDefault();wk.classList.remove("dropover");
+ if(!dragEl||!dragEl.classList.contains("wk")||dragEl===wk)return;
+ weekGrid.insertBefore(dragEl,wk);
+ award("move-"+dragEl.id+"-"+Date.now(),10,"Moved “"+titleOf(dragEl)+"” in the week planner — deadlines shifted.");
+ refresh();save();
+ });
+});
+
+reorderEls.forEach(function(el){
+ el.addEventListener("dragover",function(ev){
+ if(dragEl&&dragEl!==el&&reorderEls.indexOf(dragEl)>=0&&dragEl.parentElement===el.parentElement){ev.preventDefault();el.classList.add("dropover");}
+ });
+ el.addEventListener("dragleave",function(){el.classList.remove("dropover");});
+ el.addEventListener("drop",function(ev){
+ if(!dragEl||dragEl===el||reorderEls.indexOf(dragEl)<0||dragEl.parentElement!==el.parentElement)return;
+ ev.preventDefault();el.classList.remove("dropover");
+ el.parentElement.insertBefore(dragEl,el);
+ award("move-"+dragEl.id+"-"+Date.now(),10,"Reordered a card — board recalculated.");
+ refresh();save();
+ });
+});
+
+function refresh(){
+ var perMonth=[0,0,0,0,0,0],delayMonths=0,shifted=0,doneCount=0;
+ stickies.forEach(function(el){
+ var m=monthOfCell(cells.indexOf(el.parentElement)),orig=+el.dataset.origMonth;
+ perMonth[m-1]++;
+ var shift=m-orig;if(shift>0)delayMonths+=shift;if(shift!==0)shifted++;
+ el.classList.toggle("isdone",!!state.done[el.id]);if(state.done[el.id])doneCount++;
+ el.querySelector(".deadline").textContent="Month "+m+" · due Day "+(m*30)+(shift?(" ("+(shift>0?"+":"")+shift+" mo)"):"");
+ });
+ var wkEls=[].slice.call(weekGrid.querySelectorAll(".wk")),wkShifted=0;
+ wkEls.forEach(function(el,i){
+ var wk=i+1,shift=wk-(+el.dataset.origWeek);if(shift!==0)wkShifted++;
+ el.classList.toggle("isdone",!!state.done[el.id]);if(state.done[el.id])doneCount++;
+ el.querySelector(".deadline").textContent="Now Week "+wk+" · due Day "+(wk*7)+(shift?(" ("+(shift>0?"+":"")+(shift*7)+"d)"):"");
+ });
+ var gatesDone=0;
+ gates.forEach(function(el){el.classList.toggle("gatedone",!!state.gatesDone[el.id]);if(state.gatesDone[el.id])gatesDone++;});
+ var totalCards=stickies.length+weeks.length;
+ var pacing=Math.max(0,Math.min(100,Math.round(82-delayMonths*3-wkShifted*0.5+(doneCount/totalCards)*18+gatesDone*2)));
+ var gateDelayWeeks=delayMonths*4;
+ var st=document.getElementById("boardStatus");
+ if(st)st.textContent="Plans M1–M6: "+perMonth.join("/")+" · "+doneCount+"/"+totalCards+" done · "+gatesDone+"/6 gates"+(gateDelayWeeks?(" (+"+gateDelayWeeks+" wks)"):"")+" · pacing "+pacing+"% · "+state.xp+" XP";
+}
+document.getElementById("resetBoard").addEventListener("click",function(){
+ try{localStorage.removeItem(KEY);}catch(e){}
+ location.reload();
+});
+refresh();
+})();
+</script>
+<div style="max-width:1680px;margin:14px auto 0"><a href="index.html#campaigns" style="display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:7px 15px;border-radius:999px;border:1px solid #c9c2ae;background:rgba(255,253,247,.85);color:#2e2a24;font-weight:700;font-size:13px;text-decoration:none">← Back to portfolio</a></div></body></html>
