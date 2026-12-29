@@ -1764,7 +1764,35 @@ footer .f-rate{flex-basis:100%;font-size:.8rem}
             <p>Opens as a separate page of this same portfolio — Meta and Google tabs inside.
               Use “Back to portfolio” at the top or bottom to return here.</p>
           </div>
-          <details class="case-drop" name="turms-cases">
+
+
+      <details class="rules-drop">
+            <summary>Rules this dashboard follows</summary>
+            <ul>
+              <li><b>Strict UTM naming:</b> every Meta campaign carries product and landing-page UTMs in one fixed format — without it, the product-level report breaks.</li>
+              <li><b>Same-period comparison:</b> every change is read against the previous period of the same length, never against a different window.</li>
+              <li><b>Product before platform:</b> decisions are made per product and keyword first; platform totals are context, not the verdict.</li>
+              <li><b>No scaling into a leak:</b> a weak landing page, low stock or a broken product feed is fixed before budget increases.</li>
+              <li><b>New customers count separately:</b> returning-customer revenue never hides weak acquisition.</li>
+              <li><b>Every signal ends in a move:</b> scale, hold or kill — with the evidence shown, not just a coloured metric.</li>
+            </ul>
+          </details>
+          <details class="rules-drop integration-drop">
+            <summary>Real-time data — integration requirements</summary>
+            <ul class="drop-platforms">
+              <li><b>Meta</b><span>Meta Marketing API plus Conversions API: an ad account ID, a Meta app and a long-lived access token with <b>ads_read</b> permission. That gives spend, impressions, clicks, purchases and breakdowns; product and UTM detail is joined from GA4 and the store.</span></li>
+              <li><b>Google Ads</b><span>Google Ads API with a developer token, OAuth sign-in and the MCC / customer ID — campaigns, keywords, bids, ranking and product performance.</span></li>
+              <li><b>GA4 &amp; Search Console</b><span>GA4 Data API for sessions, UTM and landing-page behaviour; Search Console API for page ranking, queries and organic clicks beside the paid numbers.</span></li>
+              <li><b>YouTube &amp; Merchant Center</b><span>YouTube Analytics API for content metrics; Merchant Center API for the Shopping product feed, approvals and feed health.</span></li>
+              <li><b>Store &amp; CRM</b><span>Shopify API for orders, products, stock and new vs returning customers; the CRM (Klaviyo, HubSpot or similar) for lifetime value, repeat behaviour and churn.</span></li>
+              <li><b>How it runs</b><span>Accounts are connected once through OAuth. A backend — never the browser — holds the tokens, pulls fresh data every 15–60 minutes into a database, and the dashboard reads from that database. Ads data is near-real-time, not second-by-second: Meta and Google both report with a delay, so the refresh cycle is set to match.</span></li>
+            </ul>
+          </details>
+          <p class="case-footnote"><b>Demo data only</b> — no real account numbers are shown, for data safety and confidentiality.</p>
+        </div>
+      </details>
+
+      <details class="case-drop" name="turms-cases">
         <summary>
           <span class="drop-top">
             <span class="drop-no">08</span>
@@ -1821,33 +1849,6 @@ footer .f-rate{flex-basis:100%;font-size:.8rem}
             route we are on. That shared picture is what turns a plan into a result the whole
             team owns. <b>Note:</b> this is a sample board built from a real denim launch I led;
             figures are rounded with context and brand-sensitive details are generalised.</p>
-        </div>
-      </details>
-
-
-      <details class="rules-drop">
-            <summary>Rules this dashboard follows</summary>
-            <ul>
-              <li><b>Strict UTM naming:</b> every Meta campaign carries product and landing-page UTMs in one fixed format — without it, the product-level report breaks.</li>
-              <li><b>Same-period comparison:</b> every change is read against the previous period of the same length, never against a different window.</li>
-              <li><b>Product before platform:</b> decisions are made per product and keyword first; platform totals are context, not the verdict.</li>
-              <li><b>No scaling into a leak:</b> a weak landing page, low stock or a broken product feed is fixed before budget increases.</li>
-              <li><b>New customers count separately:</b> returning-customer revenue never hides weak acquisition.</li>
-              <li><b>Every signal ends in a move:</b> scale, hold or kill — with the evidence shown, not just a coloured metric.</li>
-            </ul>
-          </details>
-          <details class="rules-drop integration-drop">
-            <summary>Real-time data — integration requirements</summary>
-            <ul class="drop-platforms">
-              <li><b>Meta</b><span>Meta Marketing API plus Conversions API: an ad account ID, a Meta app and a long-lived access token with <b>ads_read</b> permission. That gives spend, impressions, clicks, purchases and breakdowns; product and UTM detail is joined from GA4 and the store.</span></li>
-              <li><b>Google Ads</b><span>Google Ads API with a developer token, OAuth sign-in and the MCC / customer ID — campaigns, keywords, bids, ranking and product performance.</span></li>
-              <li><b>GA4 &amp; Search Console</b><span>GA4 Data API for sessions, UTM and landing-page behaviour; Search Console API for page ranking, queries and organic clicks beside the paid numbers.</span></li>
-              <li><b>YouTube &amp; Merchant Center</b><span>YouTube Analytics API for content metrics; Merchant Center API for the Shopping product feed, approvals and feed health.</span></li>
-              <li><b>Store &amp; CRM</b><span>Shopify API for orders, products, stock and new vs returning customers; the CRM (Klaviyo, HubSpot or similar) for lifetime value, repeat behaviour and churn.</span></li>
-              <li><b>How it runs</b><span>Accounts are connected once through OAuth. A backend — never the browser — holds the tokens, pulls fresh data every 15–60 minutes into a database, and the dashboard reads from that database. Ads data is near-real-time, not second-by-second: Meta and Google both report with a delay, so the refresh cycle is set to match.</span></li>
-            </ul>
-          </details>
-          <p class="case-footnote"><b>Demo data only</b> — no real account numbers are shown, for data safety and confidentiality.</p>
         </div>
       </details>
 
